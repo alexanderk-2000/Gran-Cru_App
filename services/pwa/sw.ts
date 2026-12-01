@@ -16,6 +16,13 @@ self.addEventListener('message', (event) => {
   }
 });
 
+// Activate a new service worker immediately instead of waiting for every tab
+// to close. Otherwise a stale build (e.g. one still pointing at a retired
+// backend) can stay pinned in the browser indefinitely.
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
+
 clientsClaim();
 cleanupOutdatedCaches();
 
