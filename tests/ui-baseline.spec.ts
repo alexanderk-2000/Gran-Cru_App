@@ -7,7 +7,7 @@ const SCREENSHOT_DIR = path.resolve(process.cwd(), 'reports', 'ui-baseline');
 const ensureAuthenticated = async (page: import('@playwright/test').Page) => {
   await page.goto('/#/', { waitUntil: 'domcontentloaded' });
   const demoButton = page.getByRole('button', { name: /Demo-Modus nutzen/i });
-  const appHeading = page.getByRole('heading', { name: /^Portfolio$|Hauptkeller|Wunschliste/i });
+  const appHeading = page.getByRole('heading', { name: /^Dashboard$|^Portfolio$|Hauptkeller|Wunschliste/i });
   // Firebase restores a persisted session asynchronously, so wait until
   // either the login screen or the app has rendered before deciding.
   await expect(demoButton.or(appHeading).first()).toBeVisible({ timeout: 30_000 });
