@@ -12,6 +12,7 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
+  const [isReset, setIsReset] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +27,23 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+
+    if (isReset) {
+      if (!email) {
+        setError("Bitte geben Sie Ihre E-Mail-Adresse ein.");
+        return;
+      }
+      setIsLoading(true);
+      try {
+        await storageService.resetPassword(email.trim());
+        setSuccess("Falls ein Konto zu dieser Adresse existiert, haben wir einen Link zum Zurücksetzen geschickt. Prüfen Sie auch den Spam-Ordner.");
+      } catch (err: any) {
+        setError(err.code === 'auth/invalid-email' ? "Bitte geben Sie eine gültige E-Mail-Adresse ein." : (err.message || "E-Mail konnte nicht gesendet werden."));
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
 
     if (!email || !password) {
       setError("Bitte füllen Sie alle Felder aus.");
@@ -107,17 +125,18 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
       <section className="flex-[1_1_420px] flex items-center justify-center px-4 py-10 md:p-16">
         <div className="w-full max-w-[400px] flex flex-col gap-5 animate-in fade-in duration-700">
           <div className="flex flex-col gap-1.5">
-            <h2 className="font-serif text-[32px] font-semibold leading-tight">{isSignUp ? 'Konto erstellen' : 'Willkommen zurück'}</h2>
+            <h2 className="font-serif text-[32px] font-semibold leading-tight">{isReset ? 'Passwort zurücksetzen' : isSignUp ? 'Konto erstellen' : 'Willkommen zurück'}</h2>
             <p className="text-charcoal-soft">
-              {isSignUp ? 'In einer Minute startklar. Ihr Keller wird sicher synchronisiert.' : 'Melden Sie sich an, um Ihren Keller zu öffnen.'}
+              {isReset ? 'Wir schicken Ihnen einen Link zum Festlegen eines neuen Passworts.' : isSignUp ? 'In einer Minute startklar. Ihr Keller wird sicher synchronisiert.' : 'Melden Sie sich an, um Ihren Keller zu öffnen.'}
             </p>
           </div>
 
+          {!isReset && (
           <div role="group" aria-label="Modus" className="grid grid-cols-2 p-1 rounded-xl bg-sand">
             <button
               type="button"
               aria-pressed={!isSignUp}
-              onClick={() => { setIsSignUp(false); setError(null); }}
+              onClick={() => { setIsSignUp(false); setError(null); setSuccess(null); }}
               className={`h-10 rounded-[9px] text-sm font-semibold ${!isSignUp ? 'bg-white text-charcoal' : 'text-charcoal-soft'}`}
             >
               Anmelden
@@ -125,12 +144,13 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
             <button
               type="button"
               aria-pressed={isSignUp}
-              onClick={() => { setIsSignUp(true); setError(null); }}
+              onClick={() => { setIsSignUp(true); setError(null); setSuccess(null); }}
               className={`h-10 rounded-[9px] text-sm font-semibold ${isSignUp ? 'bg-white text-charcoal' : 'text-charcoal-soft'}`}
             >
               Konto erstellen
             </button>
           </div>
+          )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
             {error && (
@@ -154,6 +174,7 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
               />
             </label>
 
+            {!isReset && (
             <label className="flex flex-col gap-1.5">
               <span className="text-[13px] font-semibold">Passwort</span>
               <input
@@ -167,14 +188,35 @@ export const Auth: React.FC<AuthProps> = ({ onLogin }) => {
                 </span>
               )}
             </label>
+            )}
+
+            {!isSignUp && !isReset && (
+              <button
+                type="button"
+                onClick={() => { setIsReset(true); setError(null); setSuccess(null); setPassword(''); }}
+                className="self-end -mt-2 text-[13px] font-semibold text-burgundy hover:underline"
+              >
+                Passwort vergessen?
+              </button>
+            )}
 
             <button
               type="submit"
               disabled={isLoading}
               className="h-[50px] rounded-[10px] bg-burgundy hover:bg-burgundy-dark text-white font-semibold text-[15px] transition-colors disabled:opacity-60"
             >
-              {isLoading ? 'Lädt …' : isSignUp ? 'Konto erstellen' : 'Anmelden'}
+              {isLoading ? 'Lädt …' : isReset ? 'Link senden' : isSignUp ? 'Konto erstellen' : 'Anmelden'}
             </button>
+
+            {isReset && (
+              <button
+                type="button"
+                onClick={() => { setIsReset(false); setError(null); setSuccess(null); }}
+                className="text-[13px] font-semibold text-burgundy hover:underline"
+              >
+                Zurück zur Anmeldung
+              </button>
+            )}
           </form>
 
           <div className="flex items-center gap-3 text-[13px] text-stone-gray">

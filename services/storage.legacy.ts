@@ -18,6 +18,7 @@ import {
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInAnonymously as firebaseSignInAnonymously,
   signInWithEmailAndPassword,
   signOut
@@ -404,6 +405,19 @@ export const storageService = {
   signIn: async (email: string, password: string) => {
     const credential = await signInWithEmailAndPassword(auth, email, password);
     return credential.user;
+  },
+
+  /**
+   * Sends a password-reset email. An unknown address is reported as success
+   * so the form cannot be used to find out which emails have an account.
+   */
+  resetPassword: async (email: string) => {
+    try {
+      await sendPasswordResetEmail(auth, email);
+    } catch (error) {
+      if ((error as { code?: string })?.code === 'auth/user-not-found') return;
+      throw error;
+    }
   },
 
   signInAnonymously: async () => {
