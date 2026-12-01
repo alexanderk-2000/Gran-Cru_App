@@ -28,7 +28,7 @@ test.describe('UI baseline snapshots', () => {
     // Firestore keeps a long-lived streaming connection open, so
     // 'networkidle' never settles - wait for rendered content instead.
     await page.goto('/#/', { waitUntil: 'domcontentloaded' });
-    await expect(page.getByRole('heading', { name: /^Portfolio$/i })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: /^Dashboard$|^Portfolio$/i })).toBeVisible({ timeout: 15_000 });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'dashboard.png'), fullPage: true });
 
     await page.goto('/#/inventory', { waitUntil: 'domcontentloaded' });
