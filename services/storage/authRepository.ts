@@ -5,6 +5,7 @@ export const authRepository = {
   logout: legacy.logout,
   signUp: legacy.signUp,
   signIn: legacy.signIn,
+  resetPassword: legacy.resetPassword,
   signInAnonymously: legacy.signInAnonymously,
   seedIfNewUser: legacy.seedIfNewUser,
 };
